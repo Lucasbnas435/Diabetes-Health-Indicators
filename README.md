@@ -132,6 +132,7 @@ python -m diabetes_risk.plots
 │   ├── plots.py                Figures
 │   └── predict.py              Scoring of new people
 ├── tests/                      Tests of the split, features, thresholds and saved model
+├── LICENSE                     MIT License
 └── pyproject.toml              Pinned dependencies and tool settings
 ```
 
@@ -170,6 +171,11 @@ Yes/no columns use 1 for yes and 0 for no.
 ## Disclaimer
 
 This is an educational project, not a medical device. It must not be used to diagnose or treat anyone.
+
+## License
+
+The code, documentation and trained models are available under the [MIT License](LICENSE). The dataset in `data/` is
+not covered by it and follows the terms of its [original source](#dataset).
 
 ## Contact
 

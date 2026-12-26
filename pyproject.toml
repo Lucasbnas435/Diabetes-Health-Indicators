@@ -6,6 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "diabetes-risk"
 version = "2.0.0"
 description = "Diabetes risk modelling on the CDC BRFSS 2015 health indicators"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 # Pinned because the serialized models depend on the exact library versions.
 dependencies = [
