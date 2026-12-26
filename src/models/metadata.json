@@ -1,0 +1,33 @@
+{
+  "champion": "xgboost",
+  "members": [
+    "xgboost"
+  ],
+  "thresholds": {
+    "balanced": 0.23505344986915588,
+    "screening": 0.1356244683265686
+  },
+  "features": [
+    "HighBP",
+    "HighChol",
+    "CholCheck",
+    "Smoker",
+    "Stroke",
+    "HeartDiseaseorAttack",
+    "PhysActivity",
+    "Fruits",
+    "Veggies",
+    "HvyAlcoholConsump",
+    "AnyHealthcare",
+    "NoDocbcCost",
+    "DiffWalk",
+    "Sex",
+    "GenHlth",
+    "Age",
+    "Education",
+    "Income",
+    "BMI",
+    "MentHlth",
+    "PhysHlth"
+  ]
+}
