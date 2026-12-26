@@ -175,4 +175,4 @@ This is an educational project, not a medical device. It must not be used to dia
 
 - GitHub: https://github.com/Lucasbnas435
 - LinkedIn: https://linkedin.com/in/lucasbnas
-- E-mail: lucasbnas435@gmail.com
+- Kaggle: https://www.kaggle.com/lucasbnas
