@@ -5,10 +5,6 @@ reports **no diabetes (0)** or **prediabetes/diabetes (1)** from 21 health and l
 
 Author: [Lucas Barbosa Nascimento](https://github.com/Lucasbnas435)
 
-> **Version 2.** The first version of this project reported up to 93.96% accuracy. That number was
-> caused by **data leakage** and has been retracted. This version measures the leak, fixes it and
-> rebuilds the analysis. See the [review of the original analysis](src/docs/REVIEW.md).
-
 ## Results
 
 Test set of 50,736 people never used for any modelling decision, at the natural prevalence of 13.9%:
@@ -34,32 +30,9 @@ The selected model is published with two operating points:
 | Balanced | 0.235 | 60.5% | 38.2% | 84.1% | 80.8% | Best F1 |
 | Screening | 0.136 | 79.9% | 30.4% | 70.4% | 71.7% | Finds 80% of cases by flagging 37% of people |
 
-**Why is accuracy lower than before?** Because the old number was wrong, and because accuracy is
-misleading here: answering "no diabetes" for everyone gives 86.1% accuracy and finds nobody.
+**Accuracy is a misleading metric here:** answering "no diabetes" for everyone gives 86.1% accuracy and finds nobody.
 
 ![ROC, precision-recall and calibration curves](src/docs/figures/champion_curves.png)
-
-### The leak, in one picture
-
-The original notebook duplicated diabetic rows *before* splitting the data, so **99.1% of the diabetic
-people in its test set had an exact copy in the training set**. Splitting first shows the real
-performance of those same models:
-
-![Effect of the leak](src/docs/figures/leakage.png)
-
-### Real improvement
-
-Original recipe (with the leak removed) against the new models, on the same test set:
-
-| Model | ROC-AUC | PR-AUC | F1 |
-|---|---|---|---|
-| Decision Tree | 0.590 → **0.816** | 0.189 → **0.402** | 0.290 → **0.454** |
-| Random Forest | 0.782 → **0.823** | 0.313 → **0.418** | 0.351 → **0.465** |
-| XGBoost | 0.800 → **0.827** | 0.379 → **0.424** | 0.435 → **0.468** |
-| LightGBM | 0.826 → **0.827** | 0.421 → **0.424** | 0.446 → **0.470** |
-
-F1 uses the original 0.5 threshold for the old models and the balanced threshold for the new ones.
-LightGBM was already near the limit; its gain is mostly in calibration (Brier 0.170 → 0.097).
 
 ## Main findings
 
@@ -80,7 +53,6 @@ LightGBM was already near the limit; its gain is mostly in calibration (Brier 0.
 | Document | Content |
 |---|---|
 | [Notebook](src/notebook/diabetes_health_indicators.ipynb) | The full story, executed, with tables and figures |
-| [REVIEW.md](src/docs/REVIEW.md) | Every problem found in the original analysis, its measured effect and the fix |
 | [METHODOLOGY.md](src/docs/METHODOLOGY.md) | Data, validation protocol, experiments, tuning and evaluation |
 | [MODEL_CARD.md](src/docs/MODEL_CARD.md) | Intended use, performance by subgroup and limitations |
 
@@ -116,8 +88,7 @@ and can run in parallel; each uses 2 threads unless `DIABETES_N_JOBS` is set. Th
 stages are the slowest (up to about 20 minutes each on an 8-thread laptop running several stages at once).
 
 ```bash
-# 1. Audit of the original pipeline, and statistics
-python -m diabetes_risk.audit --model contamination   # also: decision_tree random_forest xgboost lightgbm
+# 1. Statistics
 python -m diabetes_risk.eda
 
 # 2. Hyperparameter search (trials: 40, 20, 25 and 30)
@@ -148,7 +119,6 @@ python -m diabetes_risk.plots
     │   ├── features.py         Row-wise engineered features
     │   ├── models.py           Model factories and search spaces
     │   ├── evaluate.py         Metrics, thresholds and confidence intervals
-    │   ├── audit.py            Reproduction and measurement of the original leak
     │   ├── eda.py              Effect sizes, odds ratios and prevalence
     │   ├── tune.py             Hyperparameter search
     │   ├── experiments.py      Controlled comparisons behind each decision
@@ -159,8 +129,7 @@ python -m diabetes_risk.plots
     │   └── predict.py          Scoring of new people
     ├── docs/                   Documentation, figures and results (JSON)
     ├── models/                 Trained models and thresholds
-    ├── notebook/               Main notebook
-    └── legacy/                 Original notebook, models and results (invalid, kept for reference)
+    └── notebook/               Main notebook
 ```
 
 ## Dataset

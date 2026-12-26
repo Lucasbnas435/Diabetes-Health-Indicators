@@ -17,9 +17,6 @@ The split is stratified, uses a fixed seed and is defined once, in `data.load_sp
 4. Selection rules were written in code and use out-of-fold predictions only.
 5. The test set keeps the natural prevalence.
 
-The original recipe was also scored on this test set (`official` in `src/docs/results/audit_*.json`), only to
-give a fair comparison. It influenced no decision.
-
 ## Statistical analysis
 
 Computed on the training set by `eda.py`.

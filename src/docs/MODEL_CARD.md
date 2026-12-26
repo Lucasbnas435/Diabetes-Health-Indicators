@@ -10,7 +10,7 @@
 
 ## Intended use
 
-Education, and a demonstration of leakage-free modelling on survey data. It is **not** meant for diagnosis,
+Education, and a demonstration of modelling on survey data. It is **not** meant for diagnosis,
 treatment, insurance, employment or any decision about a real person.
 
 ## Performance
