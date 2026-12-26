@@ -1,98 +1,205 @@
-# Diabetes Health Indicators - Data Science & Machine Learning
-### [Autor: Lucas Barbosa Nascimento](https://github.com/Lucasbnas435)
+# Diabetes Health Indicators
 
-Nesse projeto, encontra-se uma análise estatística dos dados do Centers for Disease Control and Prevention (CDC) e, a partir disso, é gerado um modelo de Machine Learning que realiza classificação binária (binary classification), prevendo se determinada pessoa **não é diabética (0)** ou encontra-se numa condição de **pré-diabética/diabética (1)**.
+Statistical analysis and machine learning on the CDC's BRFSS 2015 survey, predicting whether a person
+reports **no diabetes (0)** or **prediabetes/diabetes (1)** from 21 health and lifestyle answers.
 
-## Dataset
+Author: [Lucas Barbosa Nascimento](https://github.com/Lucasbnas435)
 
-O Behavioral Risk Factor Surveillance System (BRFSS) é uma pesquisa telefônica relacionada à saúde realizada anualmente pelo CDC. A cada ano, são coletadas respostas de mais de 400.000 norte-americanos sobre comportamentos pessoais, fatores de risco, doenças crônicas e uso de serviços preventivos. Neste projeto, utilizou-se um conjunto de dados resultante da pesquisa conduzida em 2015, contendo 253.680 respostas com 21 características indicadas diretamente pelos participantes ou calculadas com base em suas respostas individuais.
+> **Version 2.** The first version of this project reported up to 93.96% accuracy. That number was
+> caused by **data leakage** and has been retracted. This version measures the leak, fixes it and
+> rebuilds the analysis. See the [review of the original analysis](src/docs/REVIEW.md).
 
-Variáveis contidas no dataset:
+## Results
 
-- Diabetes_binary: 0 = não diabético; 1 = pré-diabético ou diabético
-- HighBP: 0 = sem diagnóstico de hipertensão; 1 = possui hipertensão
-- HighChol: 0 = sem diagnóstico de colesterol alto; 1 = apresenta colesterol alto
-- CholCheck: 0 = não fez exame de colesterol nos últimos 5 anos; 1 = fez esse exame nos últimos 5 anos
-- BMI: Índice de Massa Corporal
-- Smoker: 0 = não fumou, pelo menos, 100 cigarros ao longo da vida; 1 = já fumou 100 cigarros ou mais
-- Stroke: 0 = nunca teve diagnóstico de AVC; 1 = já teve diagnóstico de AVC
-- HeartDiseaseorAttack: 0 = nunca diagnosticado com doença cardíaca coronária ou infarto do miocárdio: 1 = possui tal doença ou já sofreu infarto do miocárdio
-- PhysActivity: 0 = não realizou atividade física nos últimos 30 dias (excluindo-se atividades relacionadas a trabalho); 1 = realizou atividade física nesse período
-- Fruits: 0 = não consome fruta pelo menos uma vez por dia; 1 = consome fruta pelo menos uma vez por dia
-- Veggies: 0 = não consome vegetais pelo menos uma vez por dia; 1 = consome vegetais pelo menos uma vez por dia
-- HvyAlcoholConsump: 0 = não consome grande quantidade de álcool; 1 = consome (pelo menos 14 drinks por semana para homens adultos e 7 drinks por semana para mulheres adultas)
-- AnyHealthcare: 0 = não possui cobertura de saúde; 1 = possui (inclui seguros de saúde, planos pré-pagos e outros tipos)
-- NoDocbcCost: 0 = não deixou de visitar um médico por motivos financeiros no último ano; 1 = deixou de fazê-lo por motivos financeiros nesse período
-- GenHlth: "Numa escala de 1 (excelente) a 5 (ruim), como está a sua saúde em geral?"
-- MentHlth: quantidade de dias com má saúde mental no último mês
-- PhysHlth: quantidade de dias com má saúde física (incluindo doenças e lesões) no último mês
-- DiffWalk: 0 = não possui grande dificuldade para andar ou subir escadas; 1 = possui uma dessas dificuldades
-- Sex: 0 = feminino; 1 = masculino
-- Age: 13 categorias de idade (18-24 anos, 25-29, ..., 75-79, 80 anos ou mais)
-- Education: 6 níveis de escolaridade completa (1 = nunca foi à escola; 6 = completou o College)
-- Income: 8 níveis de renda anual daquele domicílio (1 = menos de US$ 10000; 8 = US$ 75000 ou mais)
+Test set of 50,736 people never used for any modelling decision, at the natural prevalence of 13.9%:
 
-## Desenvolvimento do Projeto
+| Model | ROC-AUC (95% CI) | PR-AUC (95% CI) | Brier | F1 (balanced) |
+|---|---|---|---|---|
+| **XGBoost (selected)** | **0.827** (0.822-0.832) | **0.424** (0.413-0.436) | 0.097 | 0.468 |
+| LightGBM | 0.827 (0.822-0.832) | 0.424 (0.413-0.435) | 0.097 | 0.470 |
+| Soft-voting ensemble | 0.827 (0.822-0.832) | 0.424 (0.414-0.435) | 0.097 | 0.468 |
+| Random Forest | 0.823 (0.818-0.828) | 0.418 (0.408-0.429) | 0.098 | 0.465 |
+| Decision Tree | 0.816 (0.811-0.820) | 0.402 (0.392-0.413) | 0.099 | 0.454 |
+| Logistic Regression (baseline) | 0.820 (0.815-0.825) | 0.401 (0.390-0.413) | 0.099 | 0.457 |
 
-A aplicação foi desenvolvida em Python 3.10, utilizando um [Jupyter Notebook](https://jupyter.org/) hospedado e executado na plataforma [Google Colaboratory](https://colab.research.google.com/). Ademais, foram utilizadas as bibliotecas [Pandas](https://pandas.pydata.org/), [Matplotlib](https://matplotlib.org/), [Seaborn](https://seaborn.pydata.org/), [SciPy](https://docs.scipy.org/doc/scipy/), [Imbalanced-learn](https://imbalanced-learn.org/stable/), [LightGBM](https://lightgbm.readthedocs.io/en/stable/), [Scikit-learn](https://scikit-learn.org/stable/), [XGBoost](https://xgboost.readthedocs.io/en/stable/) e [Joblib](https://joblib.readthedocs.io/en/stable/).
+XGBoost was selected by cross-validation on the training set. LightGBM and the ensemble are
+statistically tied with it.
 
-O notebook diabetes_health_indicators.ipynb apresenta, inicialmente, a exploração e a visualização dos dados, expondo informações e gráficos diversos que atuam como referências fundamentais para a Análise Exploratória. Ao longo do código, são feitos comentários exibindo ideias obtidas a partir do conjunto de dados e a linha de raciocínio percorrida na tomada de decisões.
+![Model comparison](src/docs/figures/model_comparison.png)
 
-Em seguida, tendo como base as observações e conclusões alcançadas na etapa anterior, realiza-se o Feature Scaling (normalização usando o Min-Max Scaler, visto que as variáveis envolvidas nesse processo não estavam normalmente distribuídas). Então, prosseguindo com a abordagem estatística do dataset, é feito o Teste do Qui-quadrado de Pearson entre as variáveis categóricas e Diabetes_binary (target variable), evidenciando que a hipótese nula (afirmação de que os valores comparados são estatisticamente independentes) foi recusada em todos os casos. Assim, não havendo eliminações por conta desse teste de hipótese, as colunas menos correlacionadas com o alvo foram excluídas.
+The selected model is published with two operating points:
 
-Na sequência, sabendo que os dados estavam desbalanceados (84,71% de não diabéticos; 15,29% de pré-diabéticos ou diabéticos), efetuou-se oversampling e, logo após, a divisão do dataset entre parte de treinamento e parte de testes. Completando isso, executa-se o treinamento dos modelos com os algoritmos XGBoost, Decision Tree, Random Forest e LightGBM. Por fim, tais modelos são salvos e exportados, viabilizando seu compartilhamento e uso em outros locais.
+| Operating point | Threshold | Recall | Precision | Specificity | Accuracy | Use |
+|---|---|---|---|---|---|---|
+| Balanced | 0.235 | 60.5% | 38.2% | 84.1% | 80.8% | Best F1 |
+| Screening | 0.136 | 79.9% | 30.4% | 70.4% | 71.7% | Finds 80% of cases by flagging 37% of people |
 
-## Resultados
+**Why is accuracy lower than before?** Because the old number was wrong, and because accuracy is
+misleading here: answering "no diabetes" for everyone gives 86.1% accuracy and finds nobody.
 
-Com o algoritmo XGBoost, alcançou-se uma acurácia de **78,56%**. Esse dado, a matriz de confusão e o classification report estão expostos logo abaixo:
+![ROC, precision-recall and calibration curves](src/docs/figures/champion_curves.png)
 
-![](https://github.com/Lucasbnas435/Diabetes-Health-Indicators/blob/master/src/docs/XGBoost_results.png?raw=true)
+### The leak, in one picture
 
-Empregando-se Decision Tree, obteve-se uma acurácia de **91,50%**. Esse dado, a matriz de confusão e o classification report estão expostos logo abaixo:
+The original notebook duplicated diabetic rows *before* splitting the data, so **99.1% of the diabetic
+people in its test set had an exact copy in the training set**. Splitting first shows the real
+performance of those same models:
 
-![](https://github.com/Lucasbnas435/Diabetes-Health-Indicators/blob/master/src/docs/DecisionTree_results.png?raw=true)
+![Effect of the leak](src/docs/figures/leakage.png)
 
-Com o algoritmo Random Forest, por sua vez, atingiu-se uma acurácia de **93,96%**. Esse dado, a matriz de confusão e o classification report estão expostos logo abaixo:
+### Real improvement
 
-![](https://github.com/Lucasbnas435/Diabetes-Health-Indicators/blob/master/src/docs/RandomForest_results.png?raw=true)
+Original recipe (with the leak removed) against the new models, on the same test set:
 
-O modelo produzido com LightGBM apresenta acurácia de **74,59%**. Esse dado, a matriz de confusão e o classification report estão expostos logo abaixo:
+| Model | ROC-AUC | PR-AUC | F1 |
+|---|---|---|---|
+| Decision Tree | 0.590 → **0.816** | 0.189 → **0.402** | 0.290 → **0.454** |
+| Random Forest | 0.782 → **0.823** | 0.313 → **0.418** | 0.351 → **0.465** |
+| XGBoost | 0.800 → **0.827** | 0.379 → **0.424** | 0.435 → **0.468** |
+| LightGBM | 0.826 → **0.827** | 0.421 → **0.424** | 0.446 → **0.470** |
 
-![](https://github.com/Lucasbnas435/Diabetes-Health-Indicators/blob/master/src/docs/LightGBM_results.png?raw=true)
+F1 uses the original 0.5 threshold for the old models and the balanced threshold for the new ones.
+LightGBM was already near the limit; its gain is mostly in calibration (Brier 0.170 → 0.097).
 
-## Estrutura de Pastas
+## Main findings
+
+- **Age and BMI reinforce each other.** The diabetes rate goes from about 1% in young people of normal
+  weight to 50% at age 70-74 with a BMI of 40 or more.
+- **General health, blood pressure, BMI, age and cholesterol** drive the predictions.
+- **Smoking and vegetable intake add nothing** once the other answers are known.
+- **Resampling is unnecessary.** Oversampling, undersampling and class weights reach the same F1 as
+  simply choosing the threshold, and they ruin the calibration of the probabilities.
+- **The questionnaire seems to be the limit.** All tuned models end between 0.816 and 0.827 ROC-AUC, and
+  additional rows bring diminishing gains.
+
+![Diabetes rate by age and BMI](src/docs/figures/bmi_by_age.png)
+![SHAP summary](src/docs/figures/shap_summary.png)
+
+## Documentation
+
+| Document | Content |
+|---|---|
+| [Notebook](src/notebook/diabetes_health_indicators.ipynb) | The full story, executed, with tables and figures |
+| [REVIEW.md](src/docs/REVIEW.md) | Every problem found in the original analysis, its measured effect and the fix |
+| [METHODOLOGY.md](src/docs/METHODOLOGY.md) | Data, validation protocol, experiments, tuning and evaluation |
+| [MODEL_CARD.md](src/docs/MODEL_CARD.md) | Intended use, performance by subgroup and limitations |
+
+## Getting started
+
+Requires Python 3.12 or newer. The dataset and trained models are included.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+pytest
+```
+
+Score new people from a CSV containing the 21 columns listed below:
+
+```bash
+python -m diabetes_risk.predict people.csv --output scored.csv
+```
+
+The output adds `probability`, `flag_balanced` and `flag_screening`. From Python:
+
+```python
+from diabetes_risk.predict import predict
+
+predict(df)
+```
+
+### Reproducing everything
+
+Each stage is a module that writes JSON to `src/docs/results`. Stages on the same line are independent
+and can run in parallel; each uses 2 threads unless `DIABETES_N_JOBS` is set. The random forest and XGBoost
+stages are the slowest (up to about 20 minutes each on an 8-thread laptop running several stages at once).
+
+```bash
+# 1. Audit of the original pipeline, and statistics
+python -m diabetes_risk.audit --model contamination   # also: decision_tree random_forest xgboost lightgbm
+python -m diabetes_risk.eda
+
+# 2. Hyperparameter search (trials: 40, 20, 25 and 30)
+python -m diabetes_risk.tune --model decision_tree --trials 40   # also: random_forest xgboost lightgbm
+
+# 3. Experiments behind the modelling decisions
+python -m diabetes_risk.experiments --part imbalance   # also: features duplicates learning_curve forest_depth
+
+# 4. Cross-validated predictions and final fit: every model with --features raw and engineered
+python -m diabetes_risk.oof --model xgboost --features raw   # also: logistic_regression decision_tree random_forest lightgbm
+
+# 5. Selection, test evaluation, explanation and figures (in this order)
+python -m diabetes_risk.finalize
+python -m diabetes_risk.explain
+python -m diabetes_risk.plots
+```
+
+## Project structure
 
 ```
 .
-├── README.md
+├── pyproject.toml              Pinned dependencies and tool settings
+├── tests/                      Tests of the split, features, thresholds and saved model
 └── src
-    ├── dataset
-    │   └── diabetes_binary_health_indicators_BRFSS2015.csv
-    ├── docs
-    │   ├── DecisionTree_results.png
-    │   ├── LightGBM_results.png
-    │   ├── RandomForest_results.png
-    │   └── XGBoost_results.png
-    ├── models
-    │   ├── DecisionTreeModel.joblib
-    │   ├── LightGBMModel.pkl
-    │   └── XGBoostModel.json
-    └── notebook
-        └── diabetes_health_indicators.ipynb
+    ├── dataset/                BRFSS 2015 CSV
+    ├── diabetes_risk/          Python package
+    │   ├── data.py             Loading, validation and the single train/test split
+    │   ├── features.py         Row-wise engineered features
+    │   ├── models.py           Model factories and search spaces
+    │   ├── evaluate.py         Metrics, thresholds and confidence intervals
+    │   ├── audit.py            Reproduction and measurement of the original leak
+    │   ├── eda.py              Effect sizes, odds ratios and prevalence
+    │   ├── tune.py             Hyperparameter search
+    │   ├── experiments.py      Controlled comparisons behind each decision
+    │   ├── oof.py              Cross-validated predictions and final fits
+    │   ├── finalize.py         Model selection and test evaluation
+    │   ├── explain.py          SHAP values
+    │   ├── plots.py            Figures
+    │   └── predict.py          Scoring of new people
+    ├── docs/                   Documentation, figures and results (JSON)
+    ├── models/                 Trained models and thresholds
+    ├── notebook/               Main notebook
+    └── legacy/                 Original notebook, models and results (invalid, kept for reference)
 ```
 
-## Fonte dos Dados
+## Dataset
 
-Os dados utilizados estão disponíveis em:
+The [Behavioral Risk Factor Surveillance System](https://www.cdc.gov/brfss/) is a yearly telephone
+survey by the CDC. This project uses a cleaned extract of the 2015 edition with 253,680 answers, from
+[Kaggle](https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset) and
+[UCI](https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators).
 
-- https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators
-- https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset
+| Column | Meaning |
+|---|---|
+| `Diabetes_binary` | **Target.** 0 = no diabetes, 1 = prediabetes or diabetes |
+| `HighBP` | Diagnosed with high blood pressure |
+| `HighChol` | Diagnosed with high cholesterol |
+| `CholCheck` | Cholesterol check in the past 5 years |
+| `BMI` | Body mass index |
+| `Smoker` | Smoked at least 100 cigarettes in life |
+| `Stroke` | Ever had a stroke |
+| `HeartDiseaseorAttack` | Coronary heart disease or myocardial infarction |
+| `PhysActivity` | Physical activity in the past 30 days, excluding work |
+| `Fruits` / `Veggies` | Eats fruit / vegetables at least once a day |
+| `HvyAlcoholConsump` | Heavy drinking (men: 14+ drinks per week, women: 7+) |
+| `AnyHealthcare` | Has any health coverage |
+| `NoDocbcCost` | Could not see a doctor because of cost in the past 12 months |
+| `GenHlth` | General health, 1 (excellent) to 5 (poor) |
+| `MentHlth` / `PhysHlth` | Days of poor mental / physical health in the past 30 days |
+| `DiffWalk` | Serious difficulty walking or climbing stairs |
+| `Sex` | 0 = female, 1 = male |
+| `Age` | 13 groups: 1 = 18-24, 2 = 25-29, ..., 13 = 80 or older |
+| `Education` | 1 = never attended school, ..., 6 = college graduate |
+| `Income` | Household income, 1 = below US$ 10,000, ..., 8 = US$ 75,000 or more |
 
-## Contato
+Yes/no columns use 1 for yes and 0 for no.
 
-Muito obrigado por acessar esse projeto!
+## Disclaimer
 
-Vamos nos conectar?
+This is an educational project, not a medical device. It must not be used to diagnose or treat anyone.
+
+## Contact
 
 - GitHub: https://github.com/Lucasbnas435
 - LinkedIn: https://linkedin.com/in/lucasbnas
