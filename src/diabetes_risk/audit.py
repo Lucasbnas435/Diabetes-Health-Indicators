@@ -3,6 +3,9 @@
 leaky   duplicates dropped -> oversample -> split   (the original order)
 honest  duplicates dropped -> split -> oversample the training part only
 
+``official`` applies the honest version of the original recipe to the project's current
+train/test split, so the original and the new models can be compared on the same people.
+
 Usage: python -m diabetes_risk.audit --model lightgbm
 """
 
@@ -15,7 +18,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import MinMaxScaler
 
 from .config import LEGACY_DROPPED, NUMERIC, SEED, TARGET
-from .data import load_raw, save_json
+from .data import load_raw, load_split, save_json
 from .evaluate import ranking_metrics, threshold_metrics
 from .models import TUNED, make_model
 
@@ -34,6 +37,15 @@ def splits() -> dict:
     Xt, Xe, yt, ye = train_test_split(X, y, test_size=0.2, random_state=SEED, stratify=y)
     Xo, yo = RandomOverSampler(random_state=SEED).fit_resample(Xt, yt)
     return {"leaky": leaky, "honest": (Xo, Xe, yo, ye)}
+
+
+def official_split() -> tuple:
+    X, X_test, y, y_test = load_split()
+    train = X.assign(**{TARGET: y}).drop_duplicates().drop(columns=LEGACY_DROPPED)
+    Xo, yo = RandomOverSampler(random_state=SEED).fit_resample(
+        train.drop(columns=TARGET), train[TARGET]
+    )
+    return Xo, X_test.drop(columns=LEGACY_DROPPED), yo, y_test
 
 
 def contamination() -> dict:
@@ -74,7 +86,7 @@ def main() -> None:
         save_json("audit_contamination", {"copies": contamination(), "scaler": scaler_effect()})
         return
     out = {}
-    for variant, (Xt, Xe, yt, ye) in splits().items():
+    for variant, (Xt, Xe, yt, ye) in (splits() | {"official": official_split()}).items():
         model = make_model(name, ORIGINAL_PARAMS.get(name)).fit(Xt, yt)
         p = model.predict_proba(Xe)[:, 1]
         out[variant] = ranking_metrics(ye, p) | threshold_metrics(ye, p, 0.5)
