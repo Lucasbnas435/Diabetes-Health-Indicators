@@ -11,7 +11,7 @@ from imblearn.pipeline import make_pipeline
 from imblearn.under_sampling import RandomUnderSampler
 from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 
-from .config import CV_FOLDS, FEATURES, LEGACY_DROPPED, SEED
+from .config import CV_FOLDS, SEED
 from .data import load_split, profile_ids, read_json, save_json
 from .evaluate import best_f1_threshold, ranking_metrics, threshold_metrics
 from .features import add_features
@@ -42,8 +42,7 @@ def cv_scores(factory, X, y, splits, drop_duplicates=False, mask=None) -> dict:
 
 
 def features_part(X, y) -> dict:
-    kept = [c for c in FEATURES if c not in LEGACY_DROPPED]
-    sets = {"original_18": X[kept], "all_21": X, "all_21_plus_engineered": add_features(X)}
+    sets = {"all_21": X, "all_21_plus_engineered": add_features(X)}
     return {
         f"{model}/{name}": cv_scores(lambda m=model, p=params: make_model(m, p), data, y,
                                      CV.split(X, y))

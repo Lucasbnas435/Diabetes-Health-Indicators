@@ -6,7 +6,6 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from diabetes_risk.audit import splits
 from diabetes_risk.config import FEATURES, MODELS, TARGET
 from diabetes_risk.data import load_raw, load_split, validate
 from diabetes_risk.evaluate import best_f1_threshold, recall_threshold, threshold_metrics
@@ -45,16 +44,6 @@ def test_features_are_row_wise(split):
     alone = pd.concat([add_features(X.iloc[[i]]) for i in range(20)])
     pd.testing.assert_frame_equal(alone, add_features(X).head(20))
     assert set(ENGINEERED) == set(add_features(X).columns) - set(FEATURES)
-
-
-def test_audit_reproduces_the_original_leak():
-    """Oversampling before splitting shares respondents; splitting first does not."""
-    s = splits()
-    Xt, Xe, _, ye = s["leaky"]
-    train_rows = pd.MultiIndex.from_frame(Xt.drop_duplicates())
-    shared = pd.MultiIndex.from_frame(Xe[ye == 1]).isin(train_rows).mean()
-    assert shared > 0.95
-    assert s["honest"][3].mean() < 0.2  # test part keeps the natural prevalence
 
 
 def test_thresholds():

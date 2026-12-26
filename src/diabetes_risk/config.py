@@ -26,5 +26,3 @@ BINARY = [
     "NoDocbcCost", "DiffWalk", "Sex",
 ]  # fmt: skip
 FEATURES = BINARY + ORDINAL + NUMERIC
-# Columns the original notebook removed after looking at the full dataset.
-LEGACY_DROPPED = ["Fruits", "NoDocbcCost", "AnyHealthcare"]

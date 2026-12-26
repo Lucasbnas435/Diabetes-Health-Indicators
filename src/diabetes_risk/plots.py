@@ -16,7 +16,7 @@ from sklearn.metrics import precision_recall_curve, roc_curve
 from .config import ARTIFACTS, FIGURES
 from .data import read_json
 from .eda import AGE_LABELS, BMI_LABELS
-from .models import LABELS, TUNED
+from .models import LABELS
 
 BLUE, ORANGE, INK, MUTED, GRID = "#257de0", "#f47230", "#191919", "#666666", "#e6e6e6"
 BLUES = LinearSegmentedColormap.from_list("blues", ["#cce3fd", "#6aabf1", "#257de0", "#0e3d7e"])
@@ -35,30 +35,6 @@ def save(fig, name: str) -> None:
     FIGURES.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGURES / f"{name}.png")
     plt.close(fig)
-
-
-def leakage() -> None:
-    panels = [("recall", "Recall (diabetic class)"), ("roc_auc", "ROC-AUC")]
-    fig, axes = plt.subplots(1, 2, figsize=(10, 3.6), sharey=True)
-    for ax, (metric, title) in zip(axes, panels, strict=True):
-        for i, m in enumerate(TUNED[::-1]):
-            r = read_json(f"audit_{m}")
-            a, b = r["leaky"][metric], r["honest"][metric]
-            ax.plot([a, b], [i, i], color="#cccccc", zorder=1)
-            ax.scatter(
-                a, i, s=70, color=ORANGE, zorder=2, label="Original (leaky)" if i == 0 else ""
-            )
-            ax.scatter(
-                b, i, s=70, color=BLUE, zorder=2, label="Split first (honest)" if i == 0 else ""
-            )
-            ax.annotate(f"{a:.2f}", (a, i), (0, 8), textcoords="offset points", ha="center")
-            if abs(a - b) > 0.03:
-                ax.annotate(f"{b:.2f}", (b, i), (0, 8), textcoords="offset points", ha="center")
-        ax.set(title=title, xlim=(0.2 if metric == "recall" else 0.5, 1.04), ylim=(-0.5, 3.6))
-        ax.set_yticks(range(4), [LABELS[m] for m in TUNED[::-1]])
-        ax.grid(axis="y", visible=False)
-    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside lower center", ncols=2)
-    save(fig, "leakage")
 
 
 def prevalence() -> None:
@@ -238,7 +214,7 @@ def shap_summary() -> None:
         save(fig, "shap_summary")
 
 
-FIGURE_FUNCTIONS = [leakage, prevalence, bmi_by_age, association, odds_ratios, model_comparison,
+FIGURE_FUNCTIONS = [prevalence, bmi_by_age, association, odds_ratios, model_comparison,
                     curves, confusion, learning_curve, subgroups, shap_summary]  # fmt: skip
 
 
