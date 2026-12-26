@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from diabetes_risk.config import FEATURES, MODELS, TARGET
-from diabetes_risk.data import load_raw, load_split, validate
+from diabetes_risk.data import load_raw, load_split, read_json, validate
 from diabetes_risk.evaluate import best_f1_threshold, recall_threshold, threshold_metrics
 from diabetes_risk.features import ENGINEERED, add_features
 from diabetes_risk.finalize import choose, choose_features
@@ -83,9 +83,7 @@ def test_predict_matches_reported_metrics(split):
     _, X_test, _, y_test = split
     scored = predict(X_test)
     metadata = json.loads((MODELS / "metadata.json").read_text(encoding="utf-8"))
-    final = json.loads(
-        (MODELS.parent / "docs" / "results" / "final.json").read_text(encoding="utf-8")
-    )
+    final = read_json("final")
     reported = final["models"][metadata["champion"]]
     for point in ("balanced", "screening"):
         got = threshold_metrics(y_test, scored["probability"], metadata["thresholds"][point])

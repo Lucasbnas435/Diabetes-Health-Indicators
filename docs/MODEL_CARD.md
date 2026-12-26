@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Model | XGBoost, 500 trees of depth 4, 21 raw features |
-| File | `src/models/xgboost.joblib`, thresholds in `src/models/metadata.json` |
+| File | `models/xgboost.joblib`, thresholds in `models/metadata.json` |
 | Output | Probability of reporting prediabetes or diabetes, plus two flags |
 | Training data | 202,944 answers to the CDC BRFSS 2015 survey |
 | Evaluation data | 50,736 answers from the same survey |
@@ -37,7 +37,7 @@ the condition.
 | Income US$ 25-50k | 12,455 | 15.5% | 15.8% | 0.803 | 82% |
 | Income above US$ 50k | 26,863 | 9.5% | 9.4% | 0.834 | 68% |
 
-![Subgroups](figures/subgroups.png)
+![Subgroups](../reports/figures/subgroups.png)
 
 Probabilities are calibrated in every group, but a single threshold **misses more than half of the cases among
 people aged 18-44**, and about a third among people with higher incomes. A real screening programme would need thresholds by age.

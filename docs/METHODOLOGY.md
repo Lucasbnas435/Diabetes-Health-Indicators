@@ -25,9 +25,9 @@ Computed on the training set by `eda.py`.
 - **Adjusted odds ratios:** a logistic regression with all 21 answers. Variance inflation factors are all below 1.8,
   so collinearity is not a concern.
 
-![Association](figures/association.png)
-![Odds ratios](figures/odds_ratios.png)
-![Prevalence](figures/prevalence.png)
+![Association](../reports/figures/association.png)
+![Odds ratios](../reports/figures/odds_ratios.png)
+![Prevalence](../reports/figures/prevalence.png)
 
 `CholCheck` (OR 3.5) and `HvyAlcoholConsump` (OR 0.45) illustrate why these are not causal effects. People
 diagnosed with diabetes have their cholesterol checked and are advised to drink less, which probably
@@ -73,7 +73,7 @@ explanations. Boosting already learns these interactions.
 
 ### Amount of data
 
-![Learning curve](figures/learning_curve.png)
+![Learning curve](../reports/figures/learning_curve.png)
 
 Doubling the training rows from 81,000 to 162,000 adds 0.005 PR-AUC, compared with 0.015 from 8,000 to 16,000.
 
@@ -100,7 +100,7 @@ The best trials differ by about 0.001 or less, so a longer search is unlikely to
 
 ## Test results
 
-![Confusion matrices](figures/confusion_matrices.png)
+![Confusion matrices](../reports/figures/confusion_matrices.png)
 
 - Intervals are 95% percentile bootstrap intervals (300 resamples, shared by all models so differences are paired).
 - The difference in PR-AUC to XGBoost includes zero for LightGBM (-0.0016 to 0.0008) and the ensemble (-0.0017 to 0.0006).
@@ -109,4 +109,4 @@ The best trials differ by about 0.001 or less, so a longer search is unlikely to
 - For the 87% of test rows whose exact answers never occur in training, ROC-AUC is 0.818. This group excludes the most
   common healthy profiles, which are the easiest cases.
 
-Full numbers are in [`results/final.json`](results/final.json).
+Full numbers are in [`reports/results/final.json`](../reports/results/final.json).

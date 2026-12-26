@@ -3,12 +3,12 @@
 import os
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parents[1]
-DATASET = SRC / "dataset" / "diabetes_binary_health_indicators_BRFSS2015.csv"
-MODELS = SRC / "models"
-RESULTS = SRC / "docs" / "results"
-FIGURES = SRC / "docs" / "figures"
-ARTIFACTS = SRC.parent / "artifacts"  # out-of-fold predictions, not versioned
+ROOT = Path(__file__).resolve().parents[2]
+DATASET = ROOT / "data" / "diabetes_binary_health_indicators_BRFSS2015.csv"
+MODELS = ROOT / "models"
+RESULTS = ROOT / "reports" / "results"
+FIGURES = ROOT / "reports" / "figures"
+ARTIFACTS = ROOT / "artifacts"  # out-of-fold predictions, not versioned
 
 TARGET = "Diabetes_binary"
 SEED = 42
